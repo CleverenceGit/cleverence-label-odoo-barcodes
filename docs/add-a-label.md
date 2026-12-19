@@ -39,9 +39,12 @@ action = env.ref('cleverence_label_odoo_location_labels.action_open_rows') \
 1. **Copy the example folder** and rename it, for example `mycompany_label_sale_orders`. Change
    the name in `__manifest__.py`. Keep `cleverence_label_odoo_location_labels` in `depends`.
 2. **Make the label design** in Cleverence Label. Give it one data field for each value you
-   send, such as `order`, `customer` and `barcode`. Click **Publish**.
+   send, such as `order`, `customer` and `barcode`. Click **Publish**. See
+   [Quick start](https://www.cleverence.com/label/docs/getting-started/quick-start), [Data fields](https://www.cleverence.com/label/docs/data-and-printing/variable-fields)
+   and [Barcodes](https://www.cleverence.com/label/docs/editor/barcodes).
 3. **Copy the design's print link:** click **Embed** and copy the **Print** link. Put the print
-   link in `link`. If the design is public, then the address without `#pk=…` is enough.
+   link in `link`. If the design is public, then the address without `#pk=…` is enough. See
+   [Share a label to print without signing in](https://www.cleverence.com/label/docs/data-and-printing/share-to-print).
 4. **Change the model:** set `model_id` and `binding_model_id` to your model, such as
    `sale.model_sale_order`. Add the model's module to `depends` in `__manifest__.py`, such as `sale`.
 5. **Change the fields and the rows:** `fields` lists the design's field names. Each row lists
@@ -52,6 +55,9 @@ To print several labels for one record, add several rows for that record. The re
 in the main module does this: it adds one row per unit received.
 
 ## What `action_open_rows` takes
+
+It builds a print link in the format described in [Print link](https://www.cleverence.com/label/docs/data-and-printing/print-link).
+
 
 | Context key | Value |
 |---|---|

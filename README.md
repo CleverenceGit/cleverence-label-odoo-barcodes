@@ -95,6 +95,21 @@ The first start installs Inventory and takes a few minutes. Each local Odoo has 
 `test17`, `test18`, `test19` or `test20` and the user `admin` with the password `admin`. Use them only for
 local tests.
 
+## Cleverence Label docs
+
+The docs on the Cleverence Label website, for the parts outside Odoo:
+
+- [Odoo guide for customers](https://www.cleverence.com/label/docs/integrations/odoo): install, print, use your own design, with screenshots
+- [Quick start: your first label](https://www.cleverence.com/label/docs/getting-started/quick-start)
+- [Data fields](https://www.cleverence.com/label/docs/data-and-printing/variable-fields): the fields that the module fills
+- [Barcodes](https://www.cleverence.com/label/docs/editor/barcodes)
+- [Share a label to print without signing in](https://www.cleverence.com/label/docs/data-and-printing/share-to-print): the print link and the edit link that the module stores
+- [Print link](https://www.cleverence.com/label/docs/data-and-printing/print-link): the address format that the module builds
+- [Embedding the editor](https://www.cleverence.com/label/docs/editor/embedding-the-editor): what the edit link opens
+- [PrintHub](https://www.cleverence.com/label/docs/printhub/overview): printing on label printers
+- [API overview](https://www.cleverence.com/label/docs/api/overview): printing from a server, without a browser
+- [Software partners](https://www.cleverence.com/label/docs/companies/software-partners): if you build label printing into your own product
+
 ## Questions and changes
 
 - Open an issue in this repository for a bug or a question about the code.

@@ -103,6 +103,11 @@ edit key lets anyone change the design.
 The links are stored on the company, so each company of a multi-company database can have its
 own designs.
 
+For the customer's steps with screenshots, see
+[Your own label and a label printer](https://www.cleverence.com/label/docs/integrations/odoo#your-own-label-and-a-label-printer) in the Odoo guide.
+For the keys in the links, see [Share a label to print without signing in](https://www.cleverence.com/label/docs/data-and-printing/share-to-print)
+and [Embedding the editor](https://www.cleverence.com/label/docs/editor/embedding-the-editor).
+
 ## Why a data module
 
 A data module has no Python files. Odoo Online accepts data modules through **Apps → Import
