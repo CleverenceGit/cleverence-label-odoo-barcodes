@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The module's settings: a print link and an edit link from Cleverence Label for each kind
+        of label (bin, product, receipt), kept on the company.
+        A data module can't add Python fields, so these are custom fields (x_ prefix), the
+        kind Odoo Studio makes. On the company, they need no access rules of their own
+        (Odoo 17-19 and Odoo 20 name those models differently), and each company of a
+        multi-company database can use its own designs.
+        An empty print link = the kind's free public design (see action_kinds).
+        x_cl_print_link and x_cl_edit_link are the bin label's, named before there were other kinds.
+    -->
+    <record id="field_company_print_link" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_cl_print_link</field>
+        <field name="field_description">Cleverence Label bin label print link</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="help">The bin label design's print link from Cleverence Label: open the design, click Embed, and copy the Print link. It holds a print key for that one design. Empty: the free public design Odoo Bin Location Label.</field>
+    </record>
+
+    <record id="field_company_edit_link" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_cl_edit_link</field>
+        <field name="field_description">Cleverence Label bin label edit link</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="help">The bin label design's edit link from Cleverence Label: open the design, click Embed, and copy the Edit link. It holds an edit key for that one design.</field>
+    </record>
+
+    <record id="field_company_product_print_link" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_cl_product_print_link</field>
+        <field name="field_description">Cleverence Label product label print link</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="help">The product label design's print link from Cleverence Label: open the design, click Embed, and copy the Print link. Empty: the free public design Odoo Product Label.</field>
+    </record>
+
+    <record id="field_company_product_edit_link" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_cl_product_edit_link</field>
+        <field name="field_description">Cleverence Label product label edit link</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="help">The product label design's edit link from Cleverence Label: open the design, click Embed, and copy the Edit link.</field>
+    </record>
+
+    <record id="field_company_receipt_print_link" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_cl_receipt_print_link</field>
+        <field name="field_description">Cleverence Label receipt label print link</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="help">The receipt label design's print link from Cleverence Label: open the design, click Embed, and copy the Print link. Empty: the free public design Odoo Receipt Label.</field>
+    </record>
+
+    <record id="field_company_receipt_edit_link" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_cl_receipt_edit_link</field>
+        <field name="field_description">Cleverence Label receipt label edit link</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+        <field name="help">The receipt label design's edit link from Cleverence Label: open the design, click Embed, and copy the Edit link.</field>
+    </record>
+</odoo>

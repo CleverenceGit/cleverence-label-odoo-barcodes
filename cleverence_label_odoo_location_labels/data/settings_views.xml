@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        A form of its own on the company (priority 99, so the normal company form is unchanged),
+        opened from Inventory > Configuration > Cleverence Label. One group per kind of label.
+    -->
+    <record id="view_company_cleverence_label" model="ir.ui.view">
+        <field name="name">res.company.form.cleverence.label</field>
+        <field name="model">res.company</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Cleverence Label" create="false" delete="false">
+                <header>
+                    <button name="%(cleverence_label_odoo_location_labels.action_check_links)d" type="action"
+                            string="Check links" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Cleverence Label</h1>
+                        <h3><field name="name" readonly="1"/></h3>
+                    </div>
+                    <p>
+                        Print labels in the Action menu opens the selected locations, products or receipts in Cleverence Label.
+                        While a print link below is empty, that kind of label prints a free public design: no account needed.
+                    </p>
+                    <p>
+                        To change a label or print on a label printer, sign up for Cleverence Label, make a copy of the
+                        public design and change it. Then open your copy, click Embed, click Create print URL and paste the
+                        link below. To change the label later from here, click Create edit URL and paste that link too.
+                        <a href="https://www.cleverence.com/label/docs/data-and-printing/share-to-print" target="_blank">How to get the links</a>
+                    </p>
+                    <group string="Bin labels: Inventory > Configuration > Locations">
+                        <field name="x_cl_print_link" string="Print link" widget="url"
+                               placeholder="Empty: the public design Odoo Bin Location Label"/>
+                        <!-- An edit link changes the label: kept hidden like a password, opened with the icon. -->
+                        <label for="x_cl_edit_link" string="Edit link"/>
+                        <div class="o_row">
+                            <field name="x_cl_edit_link" nolabel="1" password="True"
+                                   placeholder="https://label.cleverence.com/d/…#ek=cl_le_…"/>
+                            <button name="%(cleverence_label_odoo_location_labels.action_edit_design)d" type="action"
+                                    context="{'cl_kind': 'bin'}"
+                                    icon="fa-external-link" class="btn-link" title="Open the bin label in the editor"
+                                    aria-label="Open the bin label in the editor"/>
+                        </div>
+                    </group>
+                    <group string="Product labels: Inventory > Products">
+                        <field name="x_cl_product_print_link" string="Print link" widget="url"
+                               placeholder="Empty: the public design Odoo Product Label"/>
+                        <label for="x_cl_product_edit_link" string="Edit link"/>
+                        <div class="o_row">
+                            <field name="x_cl_product_edit_link" nolabel="1" password="True"
+                                   placeholder="https://label.cleverence.com/d/…#ek=cl_le_…"/>
+                            <button name="%(cleverence_label_odoo_location_labels.action_edit_design)d" type="action"
+                                    context="{'cl_kind': 'product'}"
+                                    icon="fa-external-link" class="btn-link" title="Open the product label in the editor"
+                                    aria-label="Open the product label in the editor"/>
+                        </div>
+                    </group>
+                    <group string="Receipt labels: Inventory > Receipts">
+                        <field name="x_cl_receipt_print_link" string="Print link" widget="url"
+                               placeholder="Empty: the public design Odoo Receipt Label"/>
+                        <label for="x_cl_receipt_edit_link" string="Edit link"/>
+                        <div class="o_row">
+                            <field name="x_cl_receipt_edit_link" nolabel="1" password="True"
+                                   placeholder="https://label.cleverence.com/d/…#ek=cl_le_…"/>
+                            <button name="%(cleverence_label_odoo_location_labels.action_edit_design)d" type="action"
+                                    context="{'cl_kind': 'receipt'}"
+                                    icon="fa-external-link" class="btn-link" title="Open the receipt label in the editor"
+                                    aria-label="Open the receipt label in the editor"/>
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_settings"
+              name="Cleverence Label"
+              parent="stock.menu_stock_config_settings"
+              action="action_open_settings"
+              groups="base.group_system"
+              sequence="90"/>
+</odoo>

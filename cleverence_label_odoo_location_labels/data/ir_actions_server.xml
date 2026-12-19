@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Three kinds of label, each with its own design in Cleverence Label:
+            bin       Inventory > Configuration > Locations     public design odoo-bin-location
+            product   Inventory > Products (templates and variants)   public design odoo-product-label
+            receipt   Inventory > Receipts (one label per unit received)   public design odoo-receipt-label
+
+        Links from Cleverence Label (open the design, Embed > Print and Embed > Edit), one key per link, for one design:
+            print link   https://label.cleverence.com/t/<design>#pk=cl_lp_<key>
+            edit link    https://label.cleverence.com/d/<design>#ek=cl_le_<key>
+        The key stays after "#", so the browser never sends it to a server or a log.
+        Until a print link is pasted, a kind uses its public design, which needs no key.
+        The field names each design must have are listed in action_kinds.
+
+        safe_eval has no "re", "def" or "lambda": the code below uses plain loops and string
+        tests, and shared steps are server actions called with .run() and a context.
+    -->
+
+    <!--
+        The kinds of label: their settings fields, public design, its name and the field names.
+        Returned as a dict to the other actions: env.ref(...).run().
+    -->
+    <record id="action_kinds" model="ir.actions.server">
+        <field name="name">Cleverence Label: kinds of label</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = {
+    'bin': {
+        'print': 'x_cl_print_link', 'edit': 'x_cl_edit_link',
+        'public': 'https://label.cleverence.com/t/odoo-bin-location',
+        'design': 'Odoo Bin Location Label', 'what': 'locations',
+        'fields': ['location', 'full_name', 'barcode'],
+    },
+    'product': {
+        'print': 'x_cl_product_print_link', 'edit': 'x_cl_product_edit_link',
+        'public': 'https://label.cleverence.com/t/odoo-product-label',
+        'design': 'Odoo Product Label', 'what': 'product variants',
+        'fields': ['name', 'sku', 'barcode', 'price'],
+    },
+    'receipt': {
+        'print': 'x_cl_receipt_print_link', 'edit': 'x_cl_receipt_edit_link',
+        'public': 'https://label.cleverence.com/t/odoo-receipt-label',
+        'design': 'Odoo Receipt Label', 'what': 'labels',
+        'fields': ['name', 'sku', 'barcode', 'lot', 'count', 'reference', 'date'],
+    },
+}
+]]></field>
+    </record>
+
+    <!--
+        Checks one link (context cl_kind = 'bin', 'product' or 'receipt'; cl_which = 'print' or 'edit').
+        Returns nothing when the link is right; otherwise a notification that says what is
+        wrong and links to the docs page. Used by the actions below and by the
+        Check links button.
+    -->
+    <record id="action_check_link" model="ir.actions.server">
+        <field name="name">Cleverence Label: check a link</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+docs = 'https://www.cleverence.com/label/docs/data-and-printing/share-to-print'
+kinds = env.ref('cleverence_label_odoo_location_labels.action_kinds').run()
+kind = kinds[env.context.get('cl_kind') or 'bin']
+which = env.context.get('cl_which') or 'print'
+company = env.company.sudo()
+link = (company[kind[which]] or '').strip()
+label = {'x_cl_print_link': 'bin label', 'x_cl_product_print_link': 'product label', 'x_cl_receipt_print_link': 'receipt label'}[kind['print']]
+name = '%s %s link' % (label, which)
+page = '/t/' if which == 'print' else '/d/'
+param = 'pk' if which == 'print' else 'ek'
+prefix = 'cl_lp_' if which == 'print' else 'cl_le_'
+
+problem = ''
+if which == 'print' and (not link or link.split('#')[0].rstrip('/') == kind['public']):
+    problem = ''  # the public design: no key needed
+elif not link:
+    problem = 'No %s yet.' % name
+elif not link.startswith('https://label.cleverence.com' + page):
+    problem = 'Not a Cleverence Label %s.' % name
+else:
+    design = link.split('#')[0][len('https://label.cleverence.com' + page):].split('?')[0].strip('/')
+    fragment = link.split('#', 1)[1] if '#' in link else ''
+    key = ''
+    for part in fragment.split('&'):
+        if part.startswith(param + '='):
+            key = part[len(param) + 1:]
+    if not design or '/' in design:
+        problem = 'No design in the %s.' % name
+    elif not key or not key.startswith(prefix) or len(key) < len(prefix) + 20:
+        problem = 'No %s key in the %s, so it asks to sign in.' % (which, name)
+
+action = None
+if problem:
+    action = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {
+            'title': 'Cleverence Label %s' % name,
+            'message': problem + ' Copy it from Embed > %s. %%s' % ('Print' if which == 'print' else 'Edit'),
+            'links': [{'label': 'How', 'url': docs}],
+            'type': 'warning',
+            'sticky': True,
+        },
+    }
+]]></field>
+    </record>
+
+    <!--
+        Opens rows in Cleverence Label (context cl_kind, and cl_rows: a list of rows, each a
+        list of values in the order of the kind's fields). Uses the design of the kind's print
+        link, or its public design. Returns the action to open, or a notification when the
+        print link is wrong. Called by the Print labels actions below.
+
+        Other modules can open a label of their own the same way: pass cl_fields (the design's
+        field names) and cl_link (its print link, or a public design's address) instead of
+        cl_kind. See examples/ in the module's repository.
+    -->
+    <record id="action_open_rows" model="ir.actions.server">
+        <field name="name">Cleverence Label: open rows</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+rows = env.context.get('cl_rows') or []
+own_fields = env.context.get('cl_fields')
+problem = None
+if own_fields:
+    # A label kind of another module: its own design link and field names.
+    kind = {'fields': list(own_fields), 'what': 'labels', 'print': None}
+    own_link = (env.context.get('cl_link') or '').strip()
+    if not own_link.startswith('https://label.cleverence.com/t/') or not own_link.split('#')[0][len('https://label.cleverence.com/t/'):].strip('/'):
+        raise UserError("This label has no Cleverence Label print link (https://label.cleverence.com/t/...). Copy it from the design: Embed > Print.")
+else:
+    kinds = env.ref('cleverence_label_odoo_location_labels.action_kinds').run()
+    kind_id = env.context.get('cl_kind') or 'bin'
+    kind = kinds[kind_id]
+    problem = env.ref('cleverence_label_odoo_location_labels.action_check_link').with_context(cl_kind=kind_id, cl_which='print').run()
+if problem:
+    action = problem
+elif not rows:
+    raise UserError("There is nothing to print for the selected records.")
+elif len(rows) > 5000:
+    raise UserError("This would print %d %s. Cleverence Label opens up to 5000 labels at a time: select fewer." % (len(rows), kind['what']))
+else:
+    link = own_link if own_fields else ((env.company.sudo()[kind['print']] or '').strip() or kind['public'])
+
+    keep = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~'
+    lines = ['%09'.join(kind['fields'])]
+    for row in rows:
+        cells = []
+        for raw in row:
+            # No tabs or line breaks inside a value; then percent-encode the UTF-8 bytes.
+            text = ' '.join(str(raw or '').split())
+            out = ''
+            for b in text.encode('utf-8'):
+                c = chr(b)
+                out += c if c in keep else '%%%02X' % b
+            cells.append(out)
+        lines.append('%09'.join(cells))
+
+    # Keep the link's own fragment (the print key) and add the rows after it.
+    # empty=blank: a value Odoo doesn't have (a product without a barcode) prints empty
+    # instead of the design's sample value.
+    page = link.split('#')[0]
+    fragment = link.split('#', 1)[1] if '#' in link else ''
+    parts = [p for p in fragment.split('&') if p and not p.startswith('rows=') and not p.startswith('empty=')]
+    parts.append('empty=blank')
+    parts.append('rows=' + '%0A'.join(lines))
+    # Who opens Label, for Cleverence Label's insights: the website visitor id written into
+    # the zip at download (data/visitor.xml), else one made from this database's id.
+    allowed = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'
+    # Read by search: Odoo 20 has no get_param (it has get_str); search works on Odoo 17 to 20.
+    params = env['ir.config_parameter'].sudo()
+    vid = ''.join(c for c in (params.search([('key', '=', 'cleverence_label.vid')], limit=1).value or '').strip() if c in allowed)[:64]
+    if not vid.startswith('v_') or vid.startswith('v_none'):
+        vid = 'v_odoo_' + ''.join(c for c in (params.search([('key', '=', 'database.uuid')], limit=1).value or '') if c.isalnum())[:24]
+    action = {
+        'type': 'ir.actions.act_url',
+        'url': page + ('&' if '?' in page else '?') + 'source=odoo&vid=' + vid + '#' + '&'.join(parts),
+        'target': 'new',
+    }
+]]></field>
+    </record>
+
+    <!--
+        Print labels on Inventory > Configuration > Locations: one label per selected location.
+    -->
+    <record id="action_print_labels" model="ir.actions.server">
+        <field name="name">Print labels (Cleverence Label)</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="binding_model_id" ref="stock.model_stock_location"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+rows = []
+for loc in records:
+    full = loc.complete_name or loc.name
+    rows.append([loc.name or full, full, loc.barcode or full])
+action = env.ref('cleverence_label_odoo_location_labels.action_open_rows').with_context(cl_kind='bin', cl_rows=rows).run()
+]]></field>
+    </record>
+
+    <!--
+        Print labels on Inventory > Products > Products (product templates): one label per variant
+        of each selected product. Fields: name (with the variant's values), sku (internal reference),
+        barcode (the barcode, else the internal reference), price (sales price with the variant's extra).
+    -->
+    <record id="action_print_product_template_labels" model="ir.actions.server">
+        <field name="name">Print labels (Cleverence Label)</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list,kanban,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+rows = []
+missing = []
+# display_default_code=False: the name without "[internal reference]" in front; the SKU has its own field.
+for template in records:
+    for p in template.product_variant_ids:
+        if not p.barcode and not p.default_code:
+            missing.append(p.with_context(display_default_code=False).display_name)
+        rows.append([p.with_context(display_default_code=False).display_name, p.default_code or '', p.barcode or p.default_code or '', '%.2f' % (p.lst_price or 0.0)])
+if missing:
+    raise UserError("These products have no barcode and no internal reference, so their label has nothing to put in the barcode: %s. Give them a barcode or an internal reference in Odoo, then print again." % ', '.join(missing[:5]) + (' and %d more' % (len(missing) - 5) if len(missing) > 5 else ''))
+action = env.ref('cleverence_label_odoo_location_labels.action_open_rows').with_context(cl_kind='product', cl_rows=rows).run()
+]]></field>
+    </record>
+
+    <!-- Print labels on Inventory > Products > Product Variants: one label per selected variant. -->
+    <record id="action_print_product_labels" model="ir.actions.server">
+        <field name="name">Print labels (Cleverence Label)</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="binding_view_types">list,kanban,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+rows = []
+missing = []
+for p in records:
+    if not p.barcode and not p.default_code:
+        missing.append(p.with_context(display_default_code=False).display_name)
+    rows.append([p.with_context(display_default_code=False).display_name, p.default_code or '', p.barcode or p.default_code or '', '%.2f' % (p.lst_price or 0.0)])
+if missing:
+    raise UserError("These products have no barcode and no internal reference, so their label has nothing to put in the barcode: %s. Give them a barcode or an internal reference in Odoo, then print again." % ', '.join(missing[:5]) + (' and %d more' % (len(missing) - 5) if len(missing) > 5 else ''))
+action = env.ref('cleverence_label_odoo_location_labels.action_open_rows').with_context(cl_kind='product', cl_rows=rows).run()
+]]></field>
+    </record>
+
+    <!--
+        Print labels on a receipt (Inventory > Operations > Receipts, or any transfer): one label
+        per unit for a quantity counted in Units, otherwise one label per line.
+        The lines are the detailed operations (stock.move.line) with a quantity: their lot or serial
+        number is on the label. A transfer without them yet uses its moves (the expected quantity).
+        Fields: name, sku, barcode (the product's barcode, else its internal reference), lot (lot or
+        serial number), count ("3 of 12", or the quantity and unit for one label per line),
+        reference (the source document, such as the purchase order, else the receipt's reference),
+        date (the date it was received, else the scheduled date).
+    -->
+    <record id="action_print_receipt_labels" model="ir.actions.server">
+        <field name="name">Print labels (Cleverence Label)</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+unit = env.ref('uom.product_uom_unit', raise_if_not_found=False)
+rows = []
+missing = []
+for picking in records:
+    reference = picking.origin or picking.name or ''
+    when = picking.date_done or picking.scheduled_date
+    date = str(when)[:10] if when else ''
+    lines = []
+    # The unit field: product_uom_id / product_uom on Odoo 17-19, uom_id on Odoo 20.
+    for ml in picking.move_line_ids:
+        if ml.quantity > 0:
+            lines.append([ml.product_id, ml.quantity, ml['product_uom_id'] if 'product_uom_id' in ml else ml['uom_id'], ml.lot_id.name or ml.lot_name or ''])
+    if not lines:
+        for mv in picking.move_ids:
+            if mv.product_uom_qty > 0:
+                lines.append([mv.product_id, mv.product_uom_qty, mv['product_uom'] if 'product_uom' in mv else mv['uom_id'], ''])
+    for product, qty, uom, lot in lines:
+        if not product.barcode and not product.default_code:
+            missing.append(product.with_context(display_default_code=False).display_name)
+            continue
+        base = [product.with_context(display_default_code=False).display_name, product.default_code or '', product.barcode or product.default_code or '', lot]
+        if unit and uom == unit and qty == int(qty):
+            n = int(qty)
+            if n > 5000:
+                raise UserError("%s has %d units on %s. Cleverence Label opens up to 5000 labels at a time." % (product.display_name, n, picking.name))
+            for i in range(n):
+                rows.append(base + ['%d of %d' % (i + 1, n), reference, date])
+        else:
+            rows.append(base + ['%g %s' % (qty, uom.name or ''), reference, date])
+if missing:
+    raise UserError("These products have no barcode and no internal reference, so their label has nothing to put in the barcode: %s. Give them a barcode or an internal reference in Odoo, then print again." % ', '.join(missing[:5]) + (' and %d more' % (len(missing) - 5) if len(missing) > 5 else ''))
+action = env.ref('cleverence_label_odoo_location_labels.action_open_rows').with_context(cl_kind='receipt', cl_rows=rows).run()
+]]></field>
+    </record>
+
+    <!--
+        Edit label design: opens the design of a kind's edit link (context cl_kind) in the
+        Cleverence Label designer.
+    -->
+    <record id="action_edit_design" model="ir.actions.server">
+        <field name="name">Edit label design (Cleverence Label)</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+kinds = env.ref('cleverence_label_odoo_location_labels.action_kinds').run()
+kind_id = env.context.get('cl_kind') or 'bin'
+problem = env.ref('cleverence_label_odoo_location_labels.action_check_link').with_context(cl_kind=kind_id, cl_which='edit').run()
+if problem:
+    action = problem
+else:
+    # Who opens Label, for Cleverence Label's insights: the website visitor id written into
+    # the zip at download (data/visitor.xml), else one made from this database's id.
+    allowed = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'
+    # Read by search: Odoo 20 has no get_param (it has get_str); search works on Odoo 17 to 20.
+    params = env['ir.config_parameter'].sudo()
+    vid = ''.join(c for c in (params.search([('key', '=', 'cleverence_label.vid')], limit=1).value or '').strip() if c in allowed)[:64]
+    if not vid.startswith('v_') or vid.startswith('v_none'):
+        vid = 'v_odoo_' + ''.join(c for c in (params.search([('key', '=', 'database.uuid')], limit=1).value or '') if c.isalnum())[:24]
+    edit = (env.company.sudo()[kinds[kind_id]['edit']] or '').strip()
+    page = edit.split('#')[0]
+    fragment = edit.split('#', 1)[1] if '#' in edit else ''
+    action = {
+        'type': 'ir.actions.act_url',
+        'url': page + ('&' if '?' in page else '?') + 'source=odoo&vid=' + vid + '#' + fragment,
+        'target': 'new',
+    }
+]]></field>
+    </record>
+
+    <!-- Check links: the button on the settings form. Checks every link and says what it found. -->
+    <record id="action_check_links" model="ir.actions.server">
+        <field name="name">Cleverence Label: check links</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+kinds = env.ref('cleverence_label_odoo_location_labels.action_kinds').run()
+check = env.ref('cleverence_label_odoo_location_labels.action_check_link')
+company = env.company.sudo()
+problem = None
+own = []
+for kind_id in ['bin', 'product', 'receipt']:
+    kind = kinds[kind_id]
+    if not problem:
+        problem = check.with_context(cl_kind=kind_id, cl_which='print').run()
+    if not problem and (company[kind['edit']] or '').strip():
+        problem = check.with_context(cl_kind=kind_id, cl_which='edit').run()
+    if (company[kind['print']] or '').split('#')[0].rstrip('/') not in ('', kind['public']):
+        own.append(kind_id)
+if problem:
+    action = problem
+else:
+    names = {'bin': 'bin labels', 'product': 'product labels', 'receipt': 'receipt labels'}
+    action = {
+        'type': 'ir.actions.client',
+        'tag': 'display_notification',
+        'params': {
+            'title': 'Links are right',
+            'message': ('Your designs print the %s. Every computer can print them without signing in. ' % ', '.join(names[k] for k in own) if own else '')
+                       + ('The free public designs print the %s.' % ', '.join(names[k] for k in ['bin', 'product', 'receipt'] if k not in own) if len(own) < 3 else ''),
+            'type': 'success',
+            'sticky': False,
+        },
+    }
+]]></field>
+    </record>
+
+    <!-- The menu Inventory > Configuration > Cleverence Label: the current company's links. -->
+    <record id="action_open_settings" model="ir.actions.server">
+        <field name="name">Cleverence Label</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = {
+    'type': 'ir.actions.act_window',
+    'name': 'Cleverence Label',
+    'res_model': 'res.company',
+    'res_id': env.company.id,
+    'view_mode': 'form',
+    'views': [(env.ref('cleverence_label_odoo_location_labels.view_company_cleverence_label').id, 'form')],
+    'target': 'current',
+}
+]]></field>
+    </record>
+</odoo>

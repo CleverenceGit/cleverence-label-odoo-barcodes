@@ -1,0 +1,131 @@
+{
+  "id": "odoo-bin-location",
+  "name": "Odoo Bin Location Label",
+  "description": "4x2 inch bin location label printed from Odoo Inventory: full location path in the header, the location name large, and a Code 128 barcode. Used by the Cleverence Label Odoo module; field names are fixed.",
+  "width": 101.6,
+  "height": 50.8,
+  "isPublic": true,
+  "dataModel": {
+    "fields": [
+      {
+        "id": "location",
+        "name": "location",
+        "type": "string",
+        "sampleValue": "A-01-01"
+      },
+      {
+        "id": "full_name",
+        "name": "full_name",
+        "type": "string",
+        "sampleValue": "WH/Stock/A-01-01"
+      },
+      {
+        "id": "barcode",
+        "name": "barcode",
+        "type": "string",
+        "sampleValue": "BINA0101"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "x": 3,
+      "y": 3,
+      "id": "zone_header_bg",
+      "type": "rectangle",
+      "style": {
+        "borderColor": "#000000",
+        "borderWidth": 0,
+        "backgroundColor": "#000000"
+      },
+      "width": 95.6,
+      "height": 10,
+      "content": ""
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "id": "zone_text",
+      "type": "variable",
+      "style": {
+        "color": "#FFFFFF",
+        "fontSize": 8,
+        "textAlign": "center",
+        "fontFamily": "Arial",
+        "fontWeight": "bold"
+      },
+      "width": 95.6,
+      "height": 10,
+      "content": "WH/Stock/A-01-01",
+      "inverted": true,
+      "dataFieldName": "full_name"
+    },
+    {
+      "x": 3,
+      "y": 14,
+      "id": "divider_1",
+      "type": "line",
+      "style": {
+        "borderColor": "#000000",
+        "borderWidth": 0.5
+      },
+      "width": 95.6,
+      "height": 0,
+      "content": "",
+      "lineData": {
+        "type": "horizontal"
+      }
+    },
+    {
+      "x": 3,
+      "y": 15,
+      "id": "location_short_text",
+      "type": "variable",
+      "style": {
+        "color": "#000000",
+        "fontSize": 10.5,
+        "textAlign": "center",
+        "fontFamily": "Arial",
+        "fontWeight": "bold"
+      },
+      "width": 95.6,
+      "height": 14,
+      "content": "A-01-01",
+      "dataFieldName": "location"
+    },
+    {
+      "x": 3,
+      "y": 30,
+      "id": "divider_2",
+      "type": "line",
+      "style": {
+        "borderColor": "#000000",
+        "borderWidth": 0.5
+      },
+      "width": 95.6,
+      "height": 0,
+      "content": "",
+      "lineData": {
+        "type": "horizontal"
+      }
+    },
+    {
+      "x": 5,
+      "y": 31.5,
+      "id": "location_barcode",
+      "type": "barcode-1d",
+      "width": 91.6,
+      "height": 14,
+      "content": "BINA0101",
+      "showHRI": true,
+      "barcodeData": {
+        "module": 4,
+        "renderMode": "exact",
+        "barcodeType": "CODE128"
+      },
+      "dataFieldName": "barcode"
+    }
+  ],
+  "_note": "Not listed in the website gallery: the Odoo Apps store is where buyers find it (SEO report 2026-11-23).",
+  "_basedOn": "gallery-warehouse-bin-location (updatedAt 2026-10-06T08:32:30.796Z)"
+}

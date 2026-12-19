@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The website visitor who downloaded this module, for Cleverence Label's insights
+        (first-party, no personal data). The website's download writes the visitor id over
+        the placeholder below, padded with spaces to the same length. A zip from anywhere
+        else keeps the placeholder, and the module uses an id made from the database's id.
+        Stored uncompressed in the zip (build-zip.py) so the website can patch it.
+    -->
+    <data noupdate="1">
+        <record id="param_visitor" model="ir.config_parameter">
+            <field name="key">cleverence_label.vid</field>
+            <field name="value">v_none----------------------------------------------------------</field>
+        </record>
+    </data>
+</odoo>

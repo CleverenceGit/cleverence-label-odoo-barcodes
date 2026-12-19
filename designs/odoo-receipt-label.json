@@ -1,0 +1,183 @@
+{
+  "id": "odoo-receipt-label",
+  "name": "Odoo Receipt Label",
+  "description": "2x1 inch label for each unit received in Odoo Inventory: product name, internal reference, unit count (1 of 12), a Code 128 barcode, lot or serial number, purchase order and date. Used by the Cleverence Label Odoo module; field names are fixed.",
+  "width": 50.8,
+  "height": 25.4,
+  "isPublic": true,
+  "dataModel": {
+    "fields": [
+      {
+        "id": "name",
+        "name": "name",
+        "type": "string",
+        "sampleValue": "Ceramic Mug (Blue)"
+      },
+      {
+        "id": "sku",
+        "name": "sku",
+        "type": "string",
+        "sampleValue": "MUG-BLU"
+      },
+      {
+        "id": "barcode",
+        "name": "barcode",
+        "type": "string",
+        "sampleValue": "4006381333931"
+      },
+      {
+        "id": "lot",
+        "name": "lot",
+        "type": "string",
+        "sampleValue": "LOT-2026-118"
+      },
+      {
+        "id": "count",
+        "name": "count",
+        "type": "string",
+        "sampleValue": "1 of 12"
+      },
+      {
+        "id": "reference",
+        "name": "reference",
+        "type": "string",
+        "sampleValue": "P00042"
+      },
+      {
+        "id": "date",
+        "name": "date",
+        "type": "string",
+        "sampleValue": "2026-12-16"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "x": 2.5,
+      "y": 1.2,
+      "id": "name_text",
+      "type": "variable",
+      "style": {
+        "color": "#000000",
+        "fontSize": 3.4,
+        "textAlign": "left",
+        "fontFamily": "Arial",
+        "fontWeight": "bold"
+      },
+      "width": 45.8,
+      "height": 4.4,
+      "content": "Ceramic Mug (Blue)",
+      "dataFieldName": "name",
+      "textFitMode": "shrinkToFit",
+      "minFontSize": 1.6
+    },
+    {
+      "x": 2.5,
+      "y": 5.8,
+      "id": "sku_text",
+      "type": "variable",
+      "style": {
+        "color": "#000000",
+        "fontSize": 2.9,
+        "textAlign": "left",
+        "fontFamily": "Arial"
+      },
+      "width": 29,
+      "height": 3.4,
+      "content": "MUG-BLU",
+      "dataFieldName": "sku",
+      "textFitMode": "shrinkToFit",
+      "minFontSize": 1.6
+    },
+    {
+      "x": 31.5,
+      "y": 5.8,
+      "id": "count_text",
+      "type": "variable",
+      "style": {
+        "color": "#000000",
+        "fontSize": 2.9,
+        "textAlign": "right",
+        "fontFamily": "Arial",
+        "fontWeight": "bold"
+      },
+      "width": 16.8,
+      "height": 3.4,
+      "content": "1 of 12",
+      "dataFieldName": "count",
+      "textFitMode": "shrinkToFit",
+      "minFontSize": 1.6
+    },
+    {
+      "x": 4,
+      "y": 9.6,
+      "id": "product_barcode",
+      "type": "barcode-1d",
+      "width": 42.8,
+      "height": 9.4,
+      "content": "4006381333931",
+      "showHRI": true,
+      "barcodeData": {
+        "module": 2,
+        "renderMode": "stretch",
+        "barcodeType": "CODE128"
+      },
+      "dataFieldName": "barcode"
+    },
+    {
+      "x": 2.5,
+      "y": 20,
+      "id": "lot_text",
+      "type": "variable",
+      "style": {
+        "color": "#000000",
+        "fontSize": 2.5,
+        "textAlign": "left",
+        "fontFamily": "Arial"
+      },
+      "width": 17,
+      "height": 3.2,
+      "content": "LOT-2026-118",
+      "dataFieldName": "lot",
+      "textFitMode": "shrinkToFit",
+      "minFontSize": 1.6
+    },
+    {
+      "x": 19.5,
+      "y": 20,
+      "id": "reference_text",
+      "type": "variable",
+      "style": {
+        "color": "#000000",
+        "fontSize": 2.5,
+        "textAlign": "center",
+        "fontFamily": "Arial"
+      },
+      "width": 12,
+      "height": 3.2,
+      "content": "P00042",
+      "dataFieldName": "reference",
+      "textFitMode": "shrinkToFit",
+      "minFontSize": 1.6
+    },
+    {
+      "x": 31.5,
+      "y": 20,
+      "id": "date_text",
+      "type": "variable",
+      "style": {
+        "color": "#000000",
+        "fontSize": 2.5,
+        "textAlign": "right",
+        "fontFamily": "Arial"
+      },
+      "width": 16.8,
+      "height": 3.2,
+      "content": "2026-12-16",
+      "dataFieldName": "date",
+      "textFitMode": "shrinkToFit",
+      "minFontSize": 1.6
+    }
+  ],
+  "_note": "Not listed in the website gallery: the Odoo module opens it. Based on gallery-received-item-label (2x1)."
+}

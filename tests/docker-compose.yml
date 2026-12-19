@@ -1,0 +1,47 @@
+# Local Odoo 17, 18, 19 and 20 for testing the Cleverence Label module.
+#   docker compose -f tests/docker-compose.yml up -d
+#   python tests/test_module.py            # imports the zips and checks them on each version
+#   docker compose -f tests/docker-compose.yml down -v
+# Each Odoo starts a database test17 ... test20 with Inventory and Import Module installed,
+# no demo data. Sign in at http://localhost:8017 (8018, 8019, 8020) as admin / admin. Local test only.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    volumes:
+      - db:/var/lib/postgresql/data
+
+  odoo17:
+    image: odoo:17.0
+    depends_on: [db]
+    ports: ["8017:8069"]
+    environment: { HOST: db, USER: odoo, PASSWORD: odoo }
+    command: ["--", "--database=test17", "--db-filter=^test17$$", "--init=stock,base_import_module", "--without-demo=all"]
+
+  odoo18:
+    image: odoo:18.0
+    depends_on: [db]
+    ports: ["8018:8069"]
+    environment: { HOST: db, USER: odoo, PASSWORD: odoo }
+    command: ["--", "--database=test18", "--db-filter=^test18$$", "--init=stock,base_import_module", "--without-demo=all"]
+
+  odoo19:
+    image: odoo:19.0
+    depends_on: [db]
+    ports: ["8019:8069"]
+    environment: { HOST: db, USER: odoo, PASSWORD: odoo }
+    command: ["--", "--database=test19", "--db-filter=^test19$$", "--init=stock,base_import_module", "--without-demo=all"]
+
+  odoo20:
+    image: odoo:20.0
+    depends_on: [db]
+    ports: ["8020:8069"]
+    environment: { HOST: db, USER: odoo, PASSWORD: odoo }
+    command: ["--", "--database=test20", "--db-filter=^test20$$", "--init=stock,base_import_module", "--without-demo=all"]
+
+volumes:
+  db:

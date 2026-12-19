@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Print labels on Inventory > Products > Lots/Serial Numbers: one label per selected lot
+        or serial number, with its number as the barcode.
+
+        Three things to change for a label of your own:
+          1. model_id and binding_model_id: the Odoo model whose list gets the action.
+          2. fields: the field names of your label design, in the order of each row.
+          3. link: your design's print link from Cleverence Label (Embed > Print).
+             This example uses the free public bin label design, so it works with no account.
+             Its fields are location (large text), full_name (small text) and barcode.
+
+        action_open_rows (in the Cleverence Label module) checks the link, encodes the rows and
+        opens Cleverence Label in a new tab. Up to 5000 rows at a time.
+    -->
+    <record id="action_print_lot_labels" model="ir.actions.server">
+        <field name="name">Print labels (Cleverence Label)</field>
+        <field name="model_id" ref="stock.model_stock_lot"/>
+        <field name="binding_model_id" ref="stock.model_stock_lot"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+link = 'https://label.cleverence.com/t/odoo-bin-location'
+fields = ['location', 'full_name', 'barcode']
+rows = []
+for lot in records:
+    product = lot.product_id.with_context(display_default_code=False).display_name or ''
+    rows.append([lot.name, product, lot.name])
+action = env.ref('cleverence_label_odoo_location_labels.action_open_rows').with_context(cl_fields=fields, cl_link=link, cl_rows=rows).run()
+]]></field>
+    </record>
+</odoo>
